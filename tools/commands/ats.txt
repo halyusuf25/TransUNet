@@ -94,7 +94,7 @@ CUDA_VISIBLE_DEVICES=0 python train.py \
   --tau_min 0.001 \
   --alpha 1.0 \
   --boundary_radius 1 \
-  --ckpt_dir ckpt/Synapse/ \
+  --ckpt_dir ckpt/Synapse_123/ \
   --ckpt GUMBEL_UB_s1234 \
   --description "GUMBEL + UB loss on Synapse (seed_1234)"
 
@@ -204,13 +204,13 @@ CUDA_VISIBLE_DEVICES=5 python test.py \
   --topk_attn 0.5 \
   --use_gumbel_topk \
   --gumbel_sampling_mode manual \
-  --seed 3234 \
+  --seed 1234 \
   --deterministic 1 \
   --repeated_runs 10 \
-  --ckpt_dir ckpt/ACDC/ \
-  --ckpt GUMBEL_UB_s3234_ACDC__best_val_dice_0.9023473858833313_epoch_130_20261122_141312.pth \
+  --ckpt_dir ckpt/ckpt_ACDC/ \
+  --ckpt GumbelTopK_BULoss_ACDC__best_val_dice_0.8964883685112_epoch_125_20260627_163047.pth \
   --benchmark_dict benchmark_seed/ \
-  --description "ACDC | Gumbel-Top-K + L_UB | manual sampling | r=0.5 | test seed 3234"
+  --description "ACDC | Gumbel-Top-K + L_UB | manual sampling | r=0.5 | test seed 1234 check"
 
 # Cataract-1K — ATS
 CUDA_VISIBLE_DEVICES=1 python test.py \
@@ -244,3 +244,25 @@ CUDA_VISIBLE_DEVICES=4 python test.py \
   --ckpt "YOUR_CATARACT1K_GUMBEL_CHECKPOINT.pth" \
   --benchmark_dict benchmark_seed \
   --description "Cataract-1K | Gumbel-Top-K + L_UB | manual sampling | r=0.5 | test seed 1234"
+
+
+
+
+
+
+
+
+
+CUDA_VISIBLE_DEVICES=5 python test.py \
+  --dataset Synapse \
+  --vit_name R50-ViT-B_16 \
+  --img_size 224 \
+  --topk_attn 0.5 \
+  --use_ats \
+  --seed 1234 \
+  --deterministic 1 \
+  --repeated_runs 10 \
+  --ckpt_dir ckpt/ckpt_Synapse/ \
+  --ckpt ATS50_Synapse__best_val_dice_0.7936808466911316_epoch_118_20260701_170217.pth \
+  --benchmark_dict benchmark_seed/ \
+  --description "Synapse | ATS only | r=0.5 | test seed 1234"
