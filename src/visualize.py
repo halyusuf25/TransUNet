@@ -9,6 +9,8 @@ import torch.nn.functional as F
 from scipy.ndimage import zoom
 
 
+DEFAULT_CATARACT_INSET_SCALE = 1.2
+
 GRID_ONLY_ARG_NAMES = (
     'viz_view',
     'viz_title',
@@ -27,6 +29,7 @@ GRID_ONLY_ARG_NAMES = (
     'viz_legend_position',
     'viz_zoom_bboxes',
     'viz_zoom_inset',
+    'viz_cataract_inset_scale',
     'viz_dpi',
     'grid_rows',
     'grid_indices',
@@ -79,8 +82,11 @@ def add_visualization_args(parser):
     parser.add_argument('--viz_zoom_bboxes', nargs='*', default=None, metavar='BBOX',
                         help='optional pixel ROI per multiple_datasets row, in --multi_datasets order, '
                              'as "[center_x,center_y,height,width]"; auto uses the centered 25%% region')
-    parser.add_argument('--viz_zoom_inset', action='store_true',
-                        help='show --viz_zoom_bboxes crops as upper-right panel insets instead of separate rows')
+    parser.add_argument('--viz_zoom_inset', choices=['upper-right', 'lower-right', 'upper-left', 'lower-left'],
+                        help='show each --viz_zoom_bboxes crop in the selected corner of its panel')
+    parser.add_argument('--viz_cataract_inset_scale', type=float, default=DEFAULT_CATARACT_INSET_SCALE,
+                        help='Cataract-1K inset magnification relative to the source box, capped to fit '
+                             'the panel (default: %(default)s)')
     parser.add_argument('--viz_dpi', type=int, default=600,
                         help='PNG resolution in publication style (default: 600 dpi)')
     parser.add_argument('--viz_index', type=int, default=0, help='dataset index to visualize')
@@ -1206,11 +1212,13 @@ def _publication_dataset_label(dataset_name: str) -> str:
 
 def _publication_column_header(label: str) -> str:
     label = str(label)
+    ub_loss_label = r'$\mathcal{L}_{\mathrm{UB}}$'
     publication_names = {
         'TopK': r'Top-$K$',
         'GumbelTopK': 'Gumbel\N{EN DASH}\n' + r'Top-$K$',
+        'ATS+BULoss': 'ATS$+$\n' + ub_loss_label,
         'GumbelTopK+BULoss': (
-            'Gumbel\N{EN DASH}\n' + r'Top-$K+$' + '\n' + r'$\mathcal{L}_{\mathrm{UB}}$'
+            'Gumbel\N{EN DASH}\n' + r'Top-$K+$' + '\n' + ub_loss_label
         ),
     }
     if label in publication_names:
@@ -1421,23 +1429,28 @@ def _draw_publication_zoom_insets(
     prediction_alpha: float,
     draw_gt_boundary_on_ground_truth: bool,
     boundary_linewidth: float,
+    position: str,
+    scale: Optional[float] = None,
 ) -> None:
     x0, y0, x1, y1 = bounds
-    crop_aspect = (y1 - y0) / float(x1 - x0)
-    image_aspect = _publication_image_aspect(image)
-    inset_extent = 0.42
+    image_height, image_width = image.shape[:2]
+    roi_width = (x1 - x0) / image_width
+    roi_height = (y1 - y0) / image_height
+    roi_extent = max(roi_width, roi_height)
     inset_padding = 0.02
-    inset_width = inset_extent
-    inset_height = inset_width * crop_aspect / image_aspect
-    if inset_height > inset_extent:
-        inset_width *= inset_extent / inset_height
-        inset_height = inset_extent
+    inset_extent = max(0.42, 1.5 * roi_extent) if scale is None else scale * roi_extent
+    magnification = min(1.0 - 2 * inset_padding, inset_extent) / roi_extent
+    inset_width = magnification * roi_width
+    inset_height = magnification * roi_height
+    vertical, horizontal = position.split('-')
+    inset_left = inset_padding if horizontal == 'left' else 1.0 - inset_padding - inset_width
+    inset_bottom = inset_padding if vertical == 'lower' else 1.0 - inset_padding - inset_height
 
     inset_axes = [
         parent_ax.inset_axes(
             [
-                1.0 - inset_padding - inset_width,
-                1.0 - inset_padding - inset_height,
+                inset_left,
+                inset_bottom,
                 inset_width,
                 inset_height,
             ],
@@ -1723,7 +1736,8 @@ def _plot_publication_grid(
     dataset_label_bold: bool = False,
     header_bold: bool = False,
     dataset_label_orientation: str = 'horizontal',
-    zoom_inset: bool = False,
+    zoom_inset: Optional[str] = None,
+    cataract_inset_scale: float = DEFAULT_CATARACT_INSET_SCALE,
 ) -> None:
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
@@ -1765,6 +1779,8 @@ def _plot_publication_grid(
         )
     if zoom_inset and zoom_bboxes is None:
         raise ValueError("zoom_inset requires zoom_bboxes.")
+    if not 0 < cataract_inset_scale < float('inf'):
+        raise ValueError("cataract_inset_scale must be positive and finite.")
     image_column_count = len(model_names) + 1 + int(include_input)
     font_settings = {
         'font.family': 'sans-serif',
@@ -1988,6 +2004,8 @@ def _plot_publication_grid(
                     prediction_alpha,
                     draw_gt_boundary_on_ground_truth,
                     boundary_linewidth,
+                    position=zoom_inset,
+                    scale=cataract_inset_scale if row['dataset_name'] == 'Cataract1k' else None,
                 )
 
             row_bounds = grid[image_slots[row_index], image_column_start].get_position(fig)
@@ -2055,7 +2073,8 @@ def plot_grid_qualitative_visualization(
     dataset_label_bold: bool = False,
     header_bold: bool = False,
     dataset_label_orientation: str = 'horizontal',
-    zoom_inset: bool = False,
+    zoom_inset: Optional[str] = None,
+    cataract_inset_scale: float = DEFAULT_CATARACT_INSET_SCALE,
 ):
     if not _ensure_matplotlib():
         raise RuntimeError("Matplotlib is not available. Please install it to use this function.")
@@ -2087,6 +2106,7 @@ def plot_grid_qualitative_visualization(
             header_bold=header_bold,
             dataset_label_orientation=dataset_label_orientation,
             zoom_inset=zoom_inset,
+            cataract_inset_scale=cataract_inset_scale,
         )
         return
 

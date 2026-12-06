@@ -214,6 +214,8 @@ def _validate_publication_options(args):
         raise ValueError("--viz_boundary_linewidth must be non-negative.")
     if not args.viz_publication_style:
         return
+    if not 0 < args.viz_cataract_inset_scale < float('inf'):
+        raise ValueError("--viz_cataract_inset_scale must be positive and finite.")
     if args.viz_prediction_alpha < 0.0 or args.viz_prediction_alpha > 1.0:
         raise ValueError("--viz_prediction_alpha must be between 0.0 and 1.0.")
     if args.viz_row_spacing < 0.0:
@@ -1395,6 +1397,7 @@ def generate_multiple_datasets_visualization(args):
         legend_position=args.viz_legend_position,
         zoom_bboxes=zoom_bboxes,
         zoom_inset=args.viz_zoom_inset,
+        cataract_inset_scale=args.viz_cataract_inset_scale,
         publication_dpi=args.viz_dpi,
         save_pdf_and_png=(
             args.viz_publication_style
