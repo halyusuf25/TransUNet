@@ -192,3 +192,7 @@ log.txt
 
 *.tex
 *.pdf
+
+benchmark/
+fulltoken_results
+paired_results

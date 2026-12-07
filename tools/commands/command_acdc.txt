@@ -447,7 +447,7 @@ CUDA_VISIBLE_DEVICES=5 python test.py \
          --img_size 224 \
          --repeated_runs 10 \
          --topk_attn 0.50 \
-         --benchmark_dict benchmark_abilation/ \
+         --benchmark_dict benchmark_checking_again/ \
          --use_gumbel_topk \
          --gumbel_sampling_mode manual \
          --ckpt_dir ckpt/ckpt_ACDC/ \

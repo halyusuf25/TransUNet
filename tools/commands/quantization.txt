@@ -589,7 +589,7 @@ CUDA_VISIBLE_DEVICES=0 python test.py \
 
 
 # Cataract1k
-CUDA_VISIBLE_DEVICES=3 python test.py \
+CUDA_VISIBLE_DEVICES=2 python test.py \
        --dataset Cataract1k \
        --vit_name R50-ViT-B_16 \
        --img_size 224 \
@@ -599,9 +599,19 @@ CUDA_VISIBLE_DEVICES=3 python test.py \
        --quantize \
        --quantize_calibrate_batch_size 8 \
        --ckpt_dir ckpt/ckpt_Cataract1k \
-       --ckpt SELoss_Cataract1k__best_val_dice_0.9352729377647241_epoch_214_20260930_193032.pth \
-       --description "Transunet on Cataract1k SE-guided quantization using se_loss - no token reduction"
+       --ckpt SELoss_Cataract1k__best_val_dice_0.942674332857132_epoch_259_20260930_200930.pth \
+       --description "Transunet on Cataract1k SE-guided quantization using se_loss - no token reduction - best val chckpoint"
 
+
+
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 .venv/bin/python tools/compare_se_proxy.py \
+  --dataset Cataract1k \
+  --checkpoint ckpt/ckpt_Cataract1k/SELoss_Cataract1k__best_val_dice_0.942674332857132_epoch_259_20260930_200930.pth \
+  --multiple_seeds --case_by_case \
+  --calibration-seeds 1234 1235 1236 1237 1238 \
+  --calibration-size 8 \
+  --normalize-present-class-eval \
+  --output-dir benchmark/Cataract1k/compare_se_proxy/multiple_seeds/case_by_case
 
 FP16
 CUDA_VISIBLE_DEVICES=0 python test.py \
@@ -658,3 +668,18 @@ BaselineFinal_Cataract1k__best_val_dice_0.9001339312642812_epoch_115_20260702_08
 
 
 BaselineFinal_Synapse__best_val_dice_0.7723371982574463_epoch_103_20260702_080336.pth
+
+
+
+SELoss_Cataract1k__best_val_dice_0.9352729377647241_epoch_214_20260930_193032.pth
+
+
+
+
+
+.venv-inc/bin/python tools/run_fulltoken_quantization.py \
+  --synapse_ckpt ckpt/ckpt_Synapse/SELoss_Synapse__best_val_dice_0.7899280190467834_epoch_100_20260930_173838.pth \
+  --acdc_ckpt ckpt/ckpt_ACDC/SELoss_ACDC__best_val_dice_0.8992649912834167_epoch_76_20260930_153247.pth \
+  --cataract1k_ckpt ckpt/ckpt_Cataract1k/SELoss_Cataract1k__best_val_dice_0.9352729377647241_epoch_214_20260930_193032.pth \
+  --gpus 1,2,3 \
+  --output_directory ./fulltoken_results

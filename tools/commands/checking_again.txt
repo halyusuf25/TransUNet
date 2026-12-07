@@ -1,0 +1,129 @@
+seed 123
+CUDA_VISIBLE_DEVICES=3 python test.py \
+         --dataset ACDC \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --repeated_runs 10 \
+         --benchmark_dict benchmark_checking_again/ \
+         --ckpt_dir ckpt/ckpt_ACDC/ \
+         --ckpt BaselineFinal_ACDC__best_val_dice_0.8972346186637878_epoch_110_20260627_160651.pth \
+         --description "TransUNet baseline - full token - for ACDC"
+
+
+
+
+ACDC
+CUDA_VISIBLE_DEVICES=1 python test.py \
+         --dataset ACDC \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --repeated_runs 10 \
+         --topk_attn 0.50 \
+         --benchmark_dict benchmark_checking_again/ \
+         --use_gumbel_topk \
+         --gumbel_sampling_mode manual \
+         --use_se_block \
+         --ckpt_dir ckpt/gumbel_bu_se/ACDC/ \
+         --ckpt gumbel50_bu_se_ACDC__best_val_dice_0.9011034965515137_epoch_82_20261029_011047.pth \
+         --description "TransUNet with Gumbel+Loss_UB (r=0.50) for ACDC - no drop"
+
+
+
+CUDA_VISIBLE_DEVICES=4 python test.py \
+         --dataset ACDC \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --repeated_runs 10 \
+         --topk_attn 0.50 \
+         --benchmark_dict benchmark_checking_again/ \
+         --use_gumbel_topk \
+         --gumbel_sampling_mode manual \
+         --use_se_block \
+         --quantize \
+         --quantize_calibrate_batch_size 8 \
+         --ckpt_dir ckpt/gumbel_bu_se/ACDC/ \
+         --ckpt gumbel50_bu_se_ACDC__best_val_dice_0.9011034965515137_epoch_82_20261029_011047.pth \
+         --description "TransUNet with Gumbel+Loss_UB (r=0.50) for ACDC + SE-AUX quantization"
+
+
+Synapse
+CUDA_VISIBLE_DEVICES=3 python test.py \
+         --dataset Synapse \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --seed 1234 \
+         --repeated_runs 10 \
+         --topk_attn 0.50 \
+         --benchmark_dict benchmark_checking_again/ \
+         --use_gumbel_topk \
+         --gumbel_sampling_mode manual \
+         --use_se_block \
+         --drop_se_block \
+         --ckpt_dir ckpt/gumbel_bu_se/Synapse/ \
+         --ckpt gumbel50_bu_se_ACDC__best_val_dice_0.9022502303123474_epoch_187_20261029_015631.pth \
+         --description "TransUNet with Gumbel+Loss_UB (r=0.50) for Synapse"
+
+
+
+CUDA_VISIBLE_DEVICES=4 python test.py \
+         --dataset Synapse \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --seed 1234 \
+         --repeated_runs 10 \
+         --topk_attn 0.50 \
+         --benchmark_dict benchmark_checking_again/ \
+         --use_gumbel_topk \
+         --gumbel_sampling_mode manual \
+         --use_se_block \
+         --quantize \
+         --quantize_calibrate_batch_size 8 \
+         --ckpt_dir ckpt/gumbel_bu_se/Synapse/ \
+         --ckpt gumbel50_bu_se_ACDC__best_val_dice_0.9022502303123474_epoch_187_20261029_015631.pth \
+         --description "TransUNet with Gumbel+Loss_UB (r=0.50) for Synapse + SE-AUX quantization"
+
+
+
+
+Cataract-1k
+CUDA_VISIBLE_DEVICES=1 python test.py \
+         --dataset Cataract1k \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --seed 1234 \
+         --repeated_runs 10 \
+         --topk_attn 0.50 \
+         --benchmark_dict benchmark_checking_again/ \
+         --use_gumbel_topk \
+         --gumbel_sampling_mode manual \
+         --use_se_block \
+         --drop_se_block \
+         --ckpt_dir ckpt/gumbel_bu_se/Cataract1k/ \
+         --ckpt gumbel50_bu_se_ACDC__best_val_dice_0.9022502303123474_epoch_187_20261029_015631.pth \
+         --description "TransUNet with Gumbel+Loss_UB (r=0.50) for Cataract1k"
+
+
+
+CUDA_VISIBLE_DEVICES=2 python test.py \
+         --dataset Cataract1k \
+         --vit_name R50-ViT-B_16 \
+         --batch_size 24 \
+         --img_size 224 \
+         --seed 1234 \
+         --repeated_runs 10 \
+         --topk_attn 0.50 \
+         --benchmark_dict benchmark_checking_again/ \
+         --use_gumbel_topk \
+         --gumbel_sampling_mode manual \
+         --use_se_block \
+         --quantize \
+         --quantize_calibrate_batch_size 8 \
+         --ckpt_dir ckpt/gumbel_bu_se/Cataract1k/ \
+         --ckpt gumbel50_bu_se_ACDC__best_val_dice_0.9022502303123474_epoch_187_20261029_015631.pth \
+         --description "TransUNet with Gumbel+Loss_UB (r=0.50) for Cataract1k + SE-AUX quantization"
